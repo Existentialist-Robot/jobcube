@@ -27,8 +27,8 @@ tooling:
     - from: eden-os
       upstream_path: tools/yield.py
       path: tools/yield.py
-      upstream_sha: ecc527b411b204bdd2aca37a7f9f03a629224a6e
-      sha256: 49d4a75c86162108cbf74e706eadc67f6ce517844a6cfbb95b9662f3963783a4
+      upstream_sha: dde7a58bd2f8041cd953331e208269c5e3a3b2cf
+      sha256: 2cde5592b3bcb38e94c42db0241cfbb4451dd0fa5733afbfaf97d538b82fe2c9
       policy: readonly
       note: >-
         session record-work yield: share of commits that edited prose about the work, against

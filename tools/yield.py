@@ -37,6 +37,24 @@ from pathlib import Path
 from typing import Any, NoReturn, Sequence
 
 
+def _nowindow():
+    """tools/win/nowindow.py, whether or not the repo root is on sys.path (this file also runs by path)."""
+    try:
+        from tools.win import nowindow
+        return nowindow
+    except ImportError:
+        import importlib.util
+        import pathlib
+        mod = sys.modules.get("_eden_nowindow")
+        if mod is None:
+            tools_dir = next(p for p in pathlib.Path(__file__).resolve().parents if p.name == "tools")
+            spec = importlib.util.spec_from_file_location("_eden_nowindow", tools_dir / "win" / "nowindow.py")
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            sys.modules["_eden_nowindow"] = mod
+        return mod
+
+
 DEFAULT_ROW_DIRS = [
     "tools/",
     "dev/",
@@ -110,7 +128,7 @@ def fail(message: str, exit_code: int) -> NoReturn:
 
 def run_process(command: Sequence[str], cwd: Path) -> subprocess.CompletedProcess[str]:
     try:
-        completed = subprocess.run(
+        completed = _nowindow().run_hidden(
             list(command),
             cwd=str(cwd),
             capture_output=True,
@@ -135,7 +153,7 @@ def run_process(command: Sequence[str], cwd: Path) -> subprocess.CompletedProces
 def establish_repo(cwd: Path) -> Path:
     command = ["git", "rev-parse", "--is-inside-work-tree"]
     try:
-        completed = subprocess.run(
+        completed = _nowindow().run_hidden(
             command,
             cwd=str(cwd),
             capture_output=True,
